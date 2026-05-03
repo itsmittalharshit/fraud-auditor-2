@@ -1,0 +1,12 @@
+{
+  "name": "triple-engine-fraud-auditor",
+  "version": "1.0.0",
+  "description": "Triple-Engine Fraud Auditor - Free Edition",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

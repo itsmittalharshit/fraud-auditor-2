@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triple-Engine Fraud Auditor — BrowserPod Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+
+    <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="hdr-icon">🛡</span>
+      <div>
+        <div class="hdr-title">TRIPLE-ENGINE FRAUD AUDITOR</div>
+        <div class="hdr-sub">BROWSERPOD EDITION · SENTINEL v2.4.1</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="status-dot"></div>
+      <span class="status-txt" id="engineStatusTxt">BOOTING…</span>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- ROOT GRID -->
+  <div class="root">
+
+    <!-- LEFT SIDEBAR: Scam Templates -->
+    <aside class="sidebar">
+      <div class="panel-label">⚡ SCAM INJECTION TEMPLATES</div>
+
+      <div class="tmpl-card" data-id="amazon">
+        <div class="tmpl-tag">AMAZON</div>
+        <div class="tmpl-name">Fake Order Scam</div>
+        <div class="tmpl-desc">Unauthorized £849 purchase urgency</div>
+        <button class="inject-btn" onclick="inject('amazon')">INJECT</button>
+      </div>
+
+      <div class="tmpl-card" data-id="hmrc">
+        <div class="tmpl-tag">HMRC</div>
+        <div class="tmpl-name">Tax Arrest Threat</div>
+        <div class="tmpl-desc">Warrant + gift card demand</div>
+        <button class="inject-btn" onclick="inject('hmrc')">INJECT</button>
+      </div>
+
+      <div class="tmpl-card" data-id="grandchild">
+        <div class="tmpl-tag">FAMILY</div>
+        <div class="tmpl-name">Grandchild in Distress</div>
+        <div class="tmpl-desc">Emergency isolation tactic</div>
+        <button class="inject-btn" onclick="inject('grandchild')">INJECT</button>
+      </div>
+
+      <div class="tmpl-card" data-id="microsoft">
+        <div class="tmpl-tag">TECH</div>
+        <div class="tmpl-name">Microsoft Virus Alert</div>
+        <div class="tmpl-desc">Remote access + bank credentials</div>
+        <button class="inject-btn" onclick="inject('microsoft')">INJECT</button>
+      </div>
+
+      <div class="tmpl-card" data-id="bank">
+        <div class="tmpl-tag">BANK</div>
+        <div class="tmpl-name">Fraud Department Call</div>
+        <div class="tmpl-desc">Account suspension + wire transfer</div>
+        <button class="inject-btn" onclick="inject('bank')">INJECT</button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+      <div class="panel-label">🔊 AUDIO DEMOS</div>
+      <div class="audio-demo-note">Click ▶ to hear a scam call, then TRANSCRIBE to analyse it.</div>
+
+      <div class="tmpl-card" data-id="amazon">
+        <div class="tmpl-tag" style="color:var(--amber)">AUDIO</div>
+        <div class="tmpl-name">Amazon Scam Call</div>
+        <div class="tmpl-desc">Fake order + urgent payment demand</div>
+        <div class="demo-btns">
+          <button class="demo-play-btn" data-demo="amazon" onclick="playDemoAudio('amazon')"><span>▶</span> PLAY</button>
+          <button class="demo-inject-btn" onclick="injectDemoAudio('amazon')">USE + SCAN</button>
+        </div>
+      </div>
+
+      <div class="tmpl-card" data-id="hmrc">
+        <div class="tmpl-tag" style="color:var(--amber)">AUDIO</div>
+        <div class="tmpl-name">HMRC Arrest Threat</div>
+        <div class="tmpl-desc">Warrant + gift card extortion</div>
+        <div class="demo-btns">
+          <button class="demo-play-btn" data-demo="hmrc" onclick="playDemoAudio('hmrc')"><span>▶</span> PLAY</button>
+          <button class="demo-inject-btn" onclick="injectDemoAudio('hmrc')">USE + SCAN</button>
+        </div>
+      </div>
+
+      <div class="tmpl-card" data-id="bank">
+        <div class="tmpl-tag" style="color:var(--amber)">AUDIO</div>
+        <div class="tmpl-name">Barclays Fraud Call</div>
+        <div class="tmpl-desc">Safe account transfer scam</div>
+        <div class="demo-btns">
+          <button class="demo-play-btn" data-demo="bank" onclick="playDemoAudio('bank')"><span>▶</span> PLAY</button>
+          <button class="demo-inject-btn" onclick="injectDemoAudio('bank')">USE + SCAN</button>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+      <div class="panel-label">📡 ENGINE STATUS</div>
+      <div class="engine-status" id="engA-status">🅐 Linguistic · READY</div>
+      <div class="engine-status" id="engB-status">🅑 Psychological · READY</div>
+      <div class="engine-status" id="engC-status">🅒 Friction Verifier · READY</div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- INPUT PANEL -->
+      <section class="input-panel">
+        <div class="panel-label">🎙 LIVE TRANSCRIPT INPUT</div>
+
+        <!-- AUDIO MODE TABS -->
+        <div class="audio-mode-row">
+          <div class="mode-tab active" id="modeTabClip" onclick="setAudioMode('clip')">
+            <span class="mode-icon">📁</span>
+            <span class="mode-label">CLIP FROM FILE</span>
+            <span class="mode-desc">Upload MP3, WAV, OGG, M4A — transcribed by Whisper AI running in-browser</span>
+          </div>
+          <div class="mode-tab" id="modeTabMic" onclick="setAudioMode('mic')">
+            <span class="mode-icon">🎤</span>
+            <span class="mode-label">RECORD MICROPHONE</span>
+            <span class="mode-desc">Single mic captures everyone speaking — no speaker separation</span>
+          </div>
+        </div>
+
+        <!-- SYSTEM AUDIO NOTE (mode: clip) -->
+        <div class="sys-audio-note visible" id="sysAudioNote">
+          <strong>📁 FILE UPLOAD MODE:</strong> Drop an audio file onto the zone below, or click <strong>BROWSE FILES</strong>.
+          Accepts <strong>MP3, WAV, OGG, M4A, MP4, WEBM</strong>.
+          The file is transcribed by Whisper AI running entirely in your browser via WebAssembly — no API key or server required. Model (~40 MB) is downloaded once and cached.
+          <br>Requires an <strong>Anthropic API key</strong> set via <code>VITE_ANTHROPIC_API_KEY</code> in your <code>.env</code> file.
+        </div>
+
+        <!-- FILE DROP ZONE (clip mode) -->
+        <div class="single-channel visible" id="clipChannel" style="flex-direction:column;align-items:stretch;gap:0;padding:0;border:none;background:none;">
+
+          <!-- Drop zone -->
+          <div class="file-dropzone" id="fileDropzone" onclick="document.getElementById('audioFileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)">
+            <input type="file" id="audioFileInput" accept=".mp3,.wav,.ogg,.m4a,.mp4,.webm,audio/*" style="display:none" onchange="handleFileSelect(event)">
+            <div class="dropzone-icon" id="dropzoneIcon">📂</div>
+            <div class="dropzone-title" id="dropzoneTitle">DROP AUDIO FILE HERE</div>
+            <div class="dropzone-sub" id="dropzoneSub">or click to browse · MP3, WAV, OGG, M4A, MP4, WEBM</div>
+            <button class="browse-btn" id="browseBtn" onclick="event.stopPropagation();document.getElementById('audioFileInput').click()">
+              BROWSE FILES
+            </button>
+          </div>
+
+          <!-- Loaded file info + audio player -->
+          <div class="file-loaded-bar" id="fileLoadedBar" style="display:none">
+            <div class="file-info-row">
+              <span class="file-icon">🎵</span>
+              <span class="file-name" id="loadedFileName">—</span>
+              <span class="file-size" id="loadedFileSize">—</span>
+              <div class="rec-indicator" id="recIndClip"></div>
+              <span class="chan-status" id="statusClip">READY</span>
+              <button class="btn-mic transcribe-btn" id="transcribeBtn" onclick="transcribeLoadedFile()">
+                <span class="mic-icon">⟳</span><span class="mic-txt">TRANSCRIBE</span>
+              </button>
+              <button class="clear-file-btn" onclick="clearLoadedFile()" title="Remove file">✕</button>
+            </div>
+            <audio id="audioPlayer" controls style="width:100%;margin-top:8px;height:32px;"></audio>
+          </div>
+        </div>
+
+        <!-- SINGLE CHANNEL CONTROLS (mic mode) -->
+        <div class="single-channel" id="micChannel">
+          <span class="mode-icon" style="font-size:16px;">🎤</span>
+          <span class="chan-label">MICROPHONE — COMBINED RECORDING</span>
+          <div class="rec-indicator" id="recIndMic"></div>
+          <span class="chan-status" id="statusMic">IDLE</span>
+          <button class="btn-mic" id="micBtn" onclick="toggleMic()">
+            <span class="mic-icon">🎤</span><span class="mic-txt">RECORD</span>
+          </button>
+        </div>
+
+        <!-- Live preview -->
+        <div class="transcript-preview-single visible" id="livePreview">Transcript will appear here as audio is
+          captured…</div>
+
+        <div class="stt-bar" id="sttBar" style="display:none">
+          <span class="stt-dot"></span>
+          <span id="sttMsg">Speech recognition active…</span>
+          <button class="stt-stop" onclick="stopAllAudio()">■ STOP</button>
+        </div>
+
+        <div class="panel-label" style="margin-top:10px;margin-bottom:6px;">📝 COMBINED TRANSCRIPT</div>
+        <textarea id="inputText"
+          placeholder="Paste or type transcript here… Or INJECT a template or use the audio capture above."></textarea>
+        <div class="input-controls">
+          <button class="btn-scan" id="scanBtn" onclick="runScan()">
+            <span class="btn-icon">⬡</span> RUN FULL AUDIT
+          </button>
+          <button class="btn-clear" onclick="clearAll()">CLEAR</button>
+          <span class="char-count" id="charCount">0 chars</span>
+        </div>
+      </section>
+
+      <!-- GAUGES ROW -->
+      <div class="gauges-row">
+
+        <!-- ENGINE A -->
+        <div class="gauge-card" id="cardA">
+          <div class="gc-header">
+            <span class="gc-tag eng-a">ENGINE A</span>
+            <span class="gc-name">LINGUISTIC PATTERN</span>
+          </div>
+          <div class="gauge-wrap">
+            <canvas id="gaugeA" width="160" height="160"></canvas>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="scoreA">0%</div>
+              <div class="gauge-lbl">Keyword Hit Rate</div>
+            </div>
+          </div>
+          <div class="hit-grid" id="hitsA">
+            <div class="hit-pill fin">Financial · 0</div>
+            <div class="hit-pill aut">Authority · 0</div>
+            <div class="hit-pill urg">Urgency · 0</div>
+          </div>
+        </div>
+
+        <!-- ENGINE B -->
+        <div class="gauge-card" id="cardB">
+          <div class="gc-header">
+            <span class="gc-tag eng-b">ENGINE B</span>
+            <span class="gc-name">PSYCHOLOGICAL MAP</span>
+          </div>
+          <div class="gauge-wrap">
+            <canvas id="gaugeB" width="160" height="160"></canvas>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="scoreB">0%</div>
+              <div class="gauge-lbl">Tactic Density</div>
+            </div>
+          </div>
+          <div class="hit-grid" id="hitsB">
+            <div class="hit-pill iso">Isolation · 0</div>
+            <div class="hit-pill fea">Fear/Relief · 0</div>
+            <div class="hit-pill ove">Overload · 0</div>
+          </div>
+        </div>
+
+        <!-- COMBINED RISK -->
+        <div class="gauge-card risk-card" id="cardRisk">
+          <div class="gc-header">
+            <span class="gc-tag eng-r">COMBINED</span>
+            <span class="gc-name">THREAT LEVEL</span>
+          </div>
+          <div class="gauge-wrap">
+            <canvas id="gaugeRisk" width="160" height="160"></canvas>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="scoreRisk">0%</div>
+              <div class="gauge-lbl">Risk Score</div>
+            </div>
+          </div>
+          <div class="risk-verdict" id="riskVerdict">AWAITING INPUT</div>
+        </div>
+
+      </div>
+
+      <!-- LOWER ROW: Radar + Engine C -->
+      <div class="lower-row">
+
+        <!-- RADAR CHART -->
+        <div class="panel radar-panel">
+          <div class="panel-label">🕸 ENGINE B — PSYCHOLOGICAL RADAR</div>
+          <div class="radar-wrap">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- ENGINE C -->
+        <div class="panel ec-panel">
+          <div class="panel-label">🔐 ENGINE C — FRICTION VERIFIER</div>
+          <div class="ec-body">
+            <div class="ec-status" id="ecStatus">
+              <div class="ec-icon">⬡</div>
+              <div class="ec-msg">Challenge fires when Risk > 50%</div>
+            </div>
+            <div class="ec-challenge" id="ecChallenge" style="display:none">
+              <div class="ec-cat" id="ecCat">—</div>
+              <div class="ec-q-label">SECURITY CHALLENGE ISSUED:</div>
+              <div class="ec-question" id="ecQuestion">—</div>
+              <div class="latency-bar-wrap">
+                <div class="latency-label">RESPONSE LATENCY</div>
+                <div class="latency-bar">
+                  <div class="latency-fill" id="latencyFill"></div>
+                </div>
+                <div class="latency-val" id="latencyVal">—</div>
+              </div>
+              <div class="ec-verdict" id="ecVerdict">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- EVIDENCE LOG -->
+      <div class="panel evidence-panel">
+        <div class="panel-label">📋 FRAUD EVIDENCE LOG</div>
+        <div class="evidence-log" id="evidenceLog">
+          <div class="log-placeholder">Run an audit to populate the evidence log…</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+
+  <!-- ═══ ALERT MODAL (65% threshold) ═══ -->
+  <div class="modal-overlay" id="alertModal" style="display:none" onclick="closeAlertModal()">
+    <div class="modal-box alert-box" onclick="event.stopPropagation()">
+      <div class="modal-icon" id="alertIcon">⚠</div>
+      <div class="modal-title" id="alertTitle">HIGH RISK DETECTED</div>
+      <div class="modal-body" id="alertBody">Engine score exceeds 65% threshold.</div>
+      <div class="modal-engine-tag" id="alertEngineTag">ENGINE A</div>
+      <div class="modal-score" id="alertScore">0%</div>
+      <button class="modal-btn modal-btn-dismiss" onclick="closeAlertModal()">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <!-- ═══ ENGINE C AI SPEECH CHECKUP MODAL ═══ -->
+  <div class="modal-overlay" id="aiCheckModal" style="display:none" onclick="closeAiCheckModal()">
+    <div class="modal-box ai-check-box" onclick="event.stopPropagation()">
+      <div class="modal-icon ai-icon">🤖</div>
+      <div class="modal-title ai-title">AI SPEECH PATTERN DETECTED</div>
+      <div class="modal-body" id="aiCheckBody">Unnatural language markers found. Verify the caller is human.</div>
+      <div class="ai-flags" id="aiFlags"></div>
+      <div class="ai-q-label">CHECKUP QUESTION — ask the caller:</div>
+      <div class="ai-question" id="aiCheckQuestion">—</div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-warn" onclick="closeAiCheckModal()">CALLER ANSWERED NATURALLY</button>
+        <button class="modal-btn modal-btn-dismiss" onclick="closeAiCheckModal()">DISMISS</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

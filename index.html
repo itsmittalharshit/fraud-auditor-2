@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triple-Engine Fraud Auditor — BrowserPod Edition</title>
+  <meta name="description" content="Triple-Engine Fraud Auditor powered by BrowserPod. Runs entirely in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #04080f; --bg1: #080f1a; --bg2: #0c1525; --bg3: #101d30;
+      --border: #1a2e4a; --border-h: #1e3a5f;
+      --cyan: #00e5ff; --cyan-d: #0097aa; --green: #00ff88;
+      --amber: #ffb300; --red: #ff2244; --purple: #9b59ff;
+      --txt: #c8d8e8; --txt-d: #5a7a9a; --txt-dd: #2a4a6a;
+      --font-mono: 'Share Tech Mono', monospace;
+      --font-ui: 'Rajdhani', sans-serif;
+      --font-hdr: 'Orbitron', sans-serif;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--txt); font-family: var(--font-ui); font-size: 14px; overflow: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 9999;
+      background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);
+      pointer-events: none;
+    }
+    .hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; height: 56px;
+      background: var(--bg1); border-bottom: 1px solid var(--border);
+      position: relative; z-index: 100;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 14px; }
+    .hdr-icon { font-size: 26px; filter: drop-shadow(0 0 8px var(--cyan)); }
+    .hdr-title { font-family: var(--font-hdr); font-size: 15px; font-weight: 900; color: var(--cyan); letter-spacing: .12em; text-shadow: 0 0 16px var(--cyan); }
+    .hdr-sub { font-family: var(--font-mono); font-size: 10px; color: var(--txt-d); letter-spacing: .15em; }
+    .hdr-right { display: flex; align-items: center; gap: 14px; }
+    .hdr-badge { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; padding: 3px 10px; border-radius: 3px; background: rgba(155,89,255,.12); color: var(--purple); border: 1px solid rgba(155,89,255,.3); }
+    .status-indicator { display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 2s infinite; transition: background .4s, box-shadow .4s; }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .status-dot.error { background: var(--red); box-shadow: 0 0 10px var(--red); animation: none; }
+    .status-txt { font-family: var(--font-mono); font-size: 11px; color: var(--amber); letter-spacing: .12em; transition: color .4s; }
+    .status-txt.online { color: var(--green); }
+    .status-txt.error { color: var(--red); }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+    .app-container { display: flex; flex-direction: column; height: calc(100vh - 56px); }
+
+    /* Boot screen */
+    .boot-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 24px; padding: 40px; transition: opacity .5s, transform .5s; }
+    .boot-screen.hidden { opacity: 0; transform: translateY(-20px); pointer-events: none; position: absolute; }
+    .boot-logo { font-size: 64px; filter: drop-shadow(0 0 24px var(--cyan)); animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .boot-title { font-family: var(--font-hdr); font-size: 22px; font-weight: 900; color: var(--cyan); letter-spacing: .15em; text-shadow: 0 0 20px var(--cyan); text-align: center; }
+    .boot-subtitle { font-family: var(--font-mono); font-size: 12px; color: var(--txt-d); letter-spacing: .1em; text-align: center; max-width: 500px; }
+    .progress-container { width: 100%; max-width: 480px; }
+    .progress-label { font-family: var(--font-mono); font-size: 10px; color: var(--txt-d); letter-spacing: .15em; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .progress-track { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--purple)); border-radius: 2px; transition: width .4s ease; box-shadow: 0 0 12px rgba(0,229,255,.4); }
+    .boot-log { font-family: var(--font-mono); font-size: 11px; color: var(--txt-dd); text-align: center; min-height: 18px; letter-spacing: .04em; transition: color .2s; }
+    .boot-log.highlight { color: var(--cyan); }
+    .boot-log.error { color: var(--red); }
+
+    /* Console toggle */
+    .console-toggle { position: fixed; bottom: 16px; right: 16px; z-index: 200; background: var(--bg2); border: 1px solid var(--border); color: var(--txt-d); font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; padding: 8px 16px; border-radius: 5px; cursor: pointer; transition: border-color .2s, color .2s; display: none; }
+    .console-toggle:hover { border-color: var(--cyan); color: var(--cyan); }
+    .console-toggle.visible { display: block; }
+
+    /* Terminal panel */
+    .terminal-panel { background: var(--bg1); border-top: 1px solid var(--border); overflow: hidden; transition: height .4s ease; flex-shrink: 0; }
+    .terminal-panel.collapsed { height: 0 !important; border-top: none; }
+    .terminal-panel .panel-label { font-family: var(--font-mono); font-size: 10px; color: var(--txt-d); letter-spacing: .18em; text-transform: uppercase; padding: 8px 16px 4px; }
+    #console-el { width: 100%; height: 200px; }
+
+    /* Dashboard iframe */
+    .dashboard-frame { flex: 1; border: none; width: 100%; background: var(--bg); display: none; }
+    .dashboard-frame.active { display: block; }
+
+    /* Error overlay */
+    .error-overlay { display: none; position: fixed; inset: 0; background: rgba(4,8,15,.92); z-index: 500; justify-content: center; align-items: center; flex-direction: column; gap: 16px; }
+    .error-overlay.visible { display: flex; }
+    .error-icon { font-size: 48px; }
+    .error-title { font-family: var(--font-hdr); font-size: 18px; color: var(--red); letter-spacing: .12em; text-shadow: 0 0 16px rgba(255,34,68,.5); }
+    .error-msg { font-family: var(--font-mono); font-size: 12px; color: var(--txt-d); max-width: 500px; text-align: center; line-height: 1.7; }
+    .error-retry { background: transparent; border: 1px solid var(--red); color: var(--red); font-family: var(--font-mono); font-size: 11px; letter-spacing: .15em; padding: 10px 28px; border-radius: 5px; cursor: pointer; transition: background .2s; }
+    .error-retry:hover { background: rgba(255,34,68,.1); }
+    ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="hdr-icon">🛡</span>
+      <div>
+        <div class="hdr-title">TRIPLE-ENGINE FRAUD AUDITOR</div>
+        <div class="hdr-sub">BROWSERPOD EDITION · SENTINEL v2.4.1</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">BROWSERPOD</div>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-txt" id="statusTxt">BOOTING POD…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <div class="boot-screen" id="bootScreen">
+      <div class="boot-logo">🛡</div>
+      <div class="boot-title">INITIALIZING BROWSERPOD</div>
+      <div class="boot-subtitle">Spinning up a sandboxed Node.js runtime in your browser via WebAssembly. No cloud server. No cold starts. All computation stays local.</div>
+      <div class="progress-container">
+        <div class="progress-label">
+          <span id="progressStage">PREPARING</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="boot-log" id="bootLog">Waiting for BrowserPod SDK…</div>
+    </div>
+
+    <iframe class="dashboard-frame" id="dashboardFrame"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
+      allow="microphone; display-capture; camera"></iframe>
+
+    <div class="terminal-panel collapsed" id="terminalPanel">
+      <div class="panel-label">▸ POD TERMINAL</div>
+      <div id="console-el"></div>
+    </div>
+  </div>
+
+  <button class="console-toggle" id="consoleToggle" onclick="toggleConsole()">▸ TERMINAL</button>
+
+  <div class="error-overlay" id="errorOverlay">
+    <div class="error-icon">⚠</div>
+    <div class="error-title">POD BOOT FAILED</div>
+    <div class="error-msg" id="errorMsg">An unexpected error occurred while initializing BrowserPod.</div>
+    <button class="error-retry" onclick="location.reload()">RETRY</button>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+  <script>
+    function toggleConsole() {
+      const panel = document.getElementById('terminalPanel');
+      const btn = document.getElementById('consoleToggle');
+      if (panel.classList.contains('collapsed')) {
+        panel.classList.remove('collapsed');
+        panel.style.height = '240px';
+        btn.textContent = '▾ TERMINAL';
+      } else {
+        panel.classList.add('collapsed');
+        btn.textContent = '▸ TERMINAL';
+      }
+    }
+  </script>
+</body>
+</html>
